@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novel-Writing AI</title>
+    <style>
+        /* CSS Variables for the Black and Gold Theme */
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-panel: #141414;
+            --gold-primary: #D4AF37;
+            --gold-hover: #b5952f;
+            --gold-light: #f3e5ab;
+            --text-main: #e0e0e0;
+            --text-muted: #888888;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+
+        /* Container Styling */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: var(--bg-panel);
+            padding: 30px 40px;
+            border: 1px solid var(--gold-primary);
+            border-radius: 8px;
+            box-shadow: 0 8px 30px rgba(212, 175, 55, 0.15);
+        }
+
+        /* Typography */
+        h1 {
+            color: var(--gold-primary);
+            text-align: center;
+            font-family: 'Georgia', serif;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: var(--gold-light);
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--bg-dark);
+            border: 1px solid #333;
+            color: var(--text-main);
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-family: inherit;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 8px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Button Styling */
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--gold-primary);
+            color: var(--bg-dark);
+            font-size: 1.1em;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            margin-top: 30px;
+        }
+
+        button:hover {
+            background-color: var(--gold-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Output Area */
+        #output-container {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #333;
+            display: none; /* Hidden until generated */
+        }
+
+        #output-container h2 {
+            color: var(--gold-primary);
+            text-align: center;
+            font-family: 'Georgia', serif;
+            margin-bottom: 20px;
+        }
+
+        .scene {
+            background-color: var(--bg-dark);
+            padding: 20px;
+            border-left: 3px solid var(--gold-primary);
+            margin-bottom: 20px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .scene h3 {
+            color: var(--gold-light);
+            margin-top: 0;
+            font-family: 'Georgia', serif;
+            border-bottom: 1px dotted #444;
+            padding-bottom: 10px;
+        }
+
+        /* Loading Spinner */
+        .loader {
+            display: none;
+            border: 4px solid var(--bg-dark);
+            border-top: 4px solid var(--gold-primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Novel-Writing AI</h1>
+        <p class="subtitle">Craft your masterpiece scene by scene.</p>
+
+        <div class="form-group">
+            <label for="concept">Story Concept</label>
+            <textarea id="concept" placeholder="A solitary lighthouse keeper discovers a radio that tunes into broadcasts from the future..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="genre">Genre</label>
+            <select id="genre">
+                <option value="Sci-Fi">Science Fiction</option>
+                <option value="Fantasy">Fantasy</option>
+                <option value="Mystery">Mystery / Thriller</option>
+                <option value="Romance">Romance</option>
+                <option value="Horror">Horror</option>
+                <option value="Historical Fiction">Historical Fiction</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="pages">Target Number of Pages</label>
+            <input type="number" id="pages" min="1" max="500" placeholder="e.g., 50">
+        </div>
+
+        <button id="generate-btn" onclick="generateStory()">Generate Novel</button>
+
+        <div class="loader" id="loader"></div>
+
+        <div id="output-container">
+            <h2>Your Manuscript</h2>
+            <div id="story-content">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        function generateStory() {
+            // Get user inputs
+            const concept = document.getElementById('concept').value;
+            const genre = document.getElementById('genre').value;
+            const pages = document.getElementById('pages').value;
+
+            // Basic validation
+            if (!concept || !pages) {
+                alert("Please enter a concept and a target number of pages.");
+                return;
+            }
+
+            // UI updates: Hide output, show loader, disable button
+            const btn = document.getElementById('generate-btn');
+            const loader = document.getElementById('loader');
+            const outputContainer = document.getElementById('output-container');
+            const storyContent = document.getElementById('story-content');
+
+            btn.disabled = true;
+            btn.innerText = "Writing...";
+            outputContainer.style.display = 'none';
+            loader.style.display = 'block';
+
+            // Simulate an API call to the AI with a timeout
+            setTimeout(() => {
+                // Mock generated content structure
+                storyContent.innerHTML = `
+                    <div class="scene">
+                        <h3>Scene 1: The Inciting Incident</h3>
+                        <p><strong>Setting:</strong> A dimly lit environment establishing the ${genre} tone.</p>
+                        <p>The wind howled outside. Arthur adjusted the dials on the antique equipment. Based on the concept: <em>"${concept}"</em>, the atmosphere was thick with tension. He muttered to himself, "This can't be right," as the dial locked into place.</p>
+                        <p><em>(Narrative continues describing the character's internal conflict and setting up the pacing for a ${pages}-page arc...)</em></p>
+                    </div>
+
+                    <div class="scene">
+                        <h3>Scene 2: Crossing the Threshold</h3>
+                        <p><strong>Setting:</strong> The boundary between the known world and the unknown.</p>
+                        <p>With a crackle of static, a voice broke through the silence. Arthur stepped back, knocking over his lukewarm coffee. "Who is this?" he demanded. The voice on the other end didn't answer his question, but instead whispered a warning that would force him out of his sanctuary.</p>
+                    </div>
+                    
+                    <div class="scene">
+                        <h3>Scene 3: Rising Action</h3>
+                        <p><strong>Setting:</strong> Moving deeper into the plot.</p>
+                        <p>The stakes were now clear. To stretch this narrative into a gripping ${pages}-page journey, the AI ensures the pacing slows to allow for character development. Arthur packs his bag, knowing he can never return to the life he knew yesterday.</p>
+                    </div>
+                `;
+
+                // Restore UI state
+                loader.style.display = 'none';
+                outputContainer.style.display = 'block';
+                btn.disabled = false;
+                btn.innerText = "Generate Another Novel";
+                
+                // Scroll down to the output
+                outputContainer.scrollIntoView({ behavior: 'smooth' });
+
+            }, 2500); // 2.5 second simulated wait time
+        }
+    </script>
+</body>
+</html>
